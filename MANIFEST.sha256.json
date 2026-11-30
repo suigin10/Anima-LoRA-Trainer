@@ -1,6 +1,6 @@
 {
   ".gitignore": "52609e108be40f80fe798c1166d680ed67a2bacd316a31571896d694e48eaef6",
-  "anima_trainer/__init__.py": "b0d5085d8e23fae056d14349d5406593bd6342d3becaaf8d116148fe939070a6",
+  "anima_trainer/__init__.py": "3df27b8f27e22cc075380535e92897ea07e27d6845d7bf3dc4b024409fd18688",
   "anima_trainer/anima_options.py": "d638e258d48907cbbafb52ecc17ee2386efd8d98167c3e7d03f535f0197660b0",
   "anima_trainer/attention_check.py": "cb2492fa04fe0578ead41bb1f203de4559f346b9fcb857a53e77e6263592ffdd",
   "anima_trainer/backends.py": "23f57c459e4a07e414c1c1cf95514019c83e125f142245123b9ac556f00061b0",
@@ -58,10 +58,10 @@
   "docs/DEFAULTS_SOURCE.md": "16c97cfffdba3dd793b5a12607fa9a4466913763d2f3525f18b65827b51fb134",
   "docs/OPTIMIZER_SMOKE.json": "70a893b22c0d956e5fe12190ec9162977afd6356dd74c78c5441eb1feb192905",
   "docs/QUICK_START.en.md": "2b41e9f3e3c1483ea934115bbc7f628f8a5efbf8e7a9a308c01443c688e80ab0",
-  "docs/STABLE_SETTINGS.md": "cf34ca2149a8a37096bee494b11395213870d05718e1c839d0b8eb3b0265e9aa",
+  "docs/STABLE_SETTINGS.md": "fc32730b84988e9f8d50348bbb274a1ca99857a305c2990f3335a30eae4b5f15",
   "launch.py": "954fcbe27b9c306f48b80f84bb7b657cc2195e75f8841140dec7293a4a7950b8",
   "LICENSE": "06370c0f17edf4c6a18ad5bbd1933d8e7c97fb48a5fd90deabe3b7b203afd6bb",
-  "README.md": "5deab80477417d5720bdc80ae769ac70c1dc360ccb42e5615825769b438a66ec",
+  "README.md": "9ca64587e5ec9ab690d0ad35031979525eff7bef562adbeccdb143547e18e5e5",
   "setup_backend.py": "441c4addaa88ebe2162583204e700f77634e82782cc7d19dfbebf09e5369ea3b",
   "Start Anima LoRA Trainer.bat": "44ab3d416a81d8778498375944936d19498e8d51b391ed5ac3f17507fad9fb7e",
   "tests/test_anima.py": "3f9a6d184479b59d90db0529cef236b16c7254c92c8386a544124acf2df6c352",
@@ -79,5 +79,5 @@
   "tests/test_validation_regressions.py": "c6db253e8828b62d4d2c1dbe10077dc57180e527b3756ffe9201eded150838d2",
   "tests/test_dataset_audit.py": "02e22b03eae76bb9267c9b27d342de41d684d93833db083653be33ce4c2990b5",
   "THIRD_PARTY_NOTICES.md": "d411eb13471ef30750c1736bc718a304337a78d0698925b52d1fb311d26026e3",
-  "VALIDATION.md": "e2a2eff285fd1a7fc2f59405d88ea68c6f260a7579b4fcdef687b5a202fb350c"
+  "VALIDATION.md": "4b418f9be8e8eee884d0302336a1a7b7556fa7e2319b016ea007a808237e013d"
 }

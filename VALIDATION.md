@@ -1,13 +1,13 @@
-# Validation — 2026-11-05
+# Validation — 2026-11-30
 
-Build: Anima LoRA Trainer 0.3.1
+Build: Anima LoRA Trainer 0.3.2
 GUI baseline: suigin10/MOSS-LoRA-Trainer 74fe3171dfa1509bc8bb325e34f49b1b4d66dd1a
 Backend target: kohya-ss/sd-scripts cb70b96858477e716a2096292ab8aab433277f38
 
 ## Verified
 
 - Python syntax compilation for the distributed modules.
-- 84 automated tests, including Anima schema/export checks, actual upstream schema/blueprint integration, cache conflict and invalidation, safetensors headers and explicit 2.9B rejection, archive traversal rejection, project storage/migration, resume counters, state retention, GUI project copy/save/reopen, JA/EN switching, equal separated Qwen3 button dimensions, folded Flow controls, scheduler combinations, extra argument parsing, and preservation of training hyperparameters by the runtime-speed button.
+- 100 automated tests (95 passed and 5 skipped in the pre-release run on Linux/Xvfb), including Anima schema/export checks, actual upstream schema/blueprint integration, cache conflict and invalidation, safetensors headers and explicit 2.9B rejection, archive traversal rejection, project storage/migration, resume counters, state retention, GUI project copy/save/reopen, JA/EN switching, equal separated Qwen3 button dimensions, folded Flow controls, scheduler combinations, extra argument parsing, and preservation of training hyperparameters by the runtime-speed button.
 - CPU PyTorch / Accelerate optimizer-state restoration and scheduler-extension integration tests.
 - Resume compatibility patch compiles against the actual pinned upstream train_network.py, with and without scheduler recalculation.
 - Every exported training argument (including samples, compile, swap and resume options) exists in the pinned upstream argument definitions.
@@ -20,6 +20,7 @@ Backend target: kohya-ss/sd-scripts cb70b96858477e716a2096292ab8aab433277f38
 
 - Download/install of the complete isolated training environment and all optional binary wheels.
 - Full model loading, an end-to-end Anima training run, actual LoRA quality, sample generation, or downstream ComfyUI compatibility.
+- Windows GUI launch and visual inspection were not repeated for 0.3.2; the 0.3.1 inspection stands. The new dataset audit and gradient_checkpointing_skip_blocks option were verified through unit tests and config generation, not an end-to-end GPU run.
 - End-to-end speed/VRAM comparisons, torch.compile performance, and the optional separate LLM Adapter weight overlay on a real model.
 
 Model weights are not bundled. New defaults use LR 0.00005, 2000 steps, save every 100 steps; resolution is 1024px. No measured end-to-end speedup or VRAM capacity guarantee is claimed. Anima 2.9B / 40-layer training and SageAttention training are not supported.

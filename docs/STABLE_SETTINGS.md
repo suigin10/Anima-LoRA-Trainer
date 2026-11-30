@@ -14,6 +14,7 @@
 - repeatsは1以上。captionがない画像はclass tokensを使用できます。
 - 新規初期値は1024px。解像度は手動で調整可能。
 - TEキャッシュとcaption shuffleは併用不可。caption全体のdropoutは併用可能。
+- 「画像・キャプションの確認」の末尾でデータセット監査を表示します。構成比（repeat後の提示割合）、概算epoch、短辺の統計、同一画像の重複を確認できます。
 - Latentキャッシュとcolor augmentation / random cropは併用不可。
 
 03 学習
@@ -27,6 +28,7 @@
 - OOM時は解像度を下げ、swapを調整。28ブロック版ではswapは0〜26。
 - CPU offload / Unsloth offload / block swapは併用不可。
 - compile OFFが標準。ONには対応Tritonとビルド環境が必要。
+- 「Checkpointing を省略する後方ブロック数」（0〜28）で、後ろのブロックの再計算を省いて高速化できます。VRAMは増えます。gradient checkpointing OFF時は無効です。
 - 「学習条件を保って速度設定」は学習ハイパーパラメータを変更しません。キャッシュ・2D VAE・persistent workers・cuDNNのカーネル選択等を有効化します。
 - H2D-only swapはswap使用時だけ有効。Fused AdamWはAdamW選択時だけ適用し、Optimizer自体は変更しません。
 - Tritonは「かんたん導入」で任意導入。compile modeはまずdefault、長時間ならmax-autotuneも比較できます。

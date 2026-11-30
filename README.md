@@ -20,6 +20,14 @@ Windows向けのAnima専用LoRA学習GUI。MOSS-LoRA-Trainerの画面構成・�
 
 コマンドからの起動: `python launch.py`。GPU学習にはCUDA / bf16対応のNVIDIA GPUが必要です。GUI起動時に学習パッケージはインストールしません。
 
+## v0.3.2の変更
+
+- 「画像・キャプションの確認」にデータセット監査を追加。サブセットごとの構成比、計画STEP数に対する概算epoch、画像の短辺の統計と学習解像度未満の枚数、同一画像の重複を表示します。
+- 「Checkpointing を省略する後方ブロック数」（gradient_checkpointing_skip_blocks、0〜28）を追加。空きVRAMを再計算の省略に換えて高速化できます。
+- 再開まわりの修正: snapshotの形式が壊れている場合に再開処理が落ちないようにし、古い再開上限のfallback（4000 STEP / 10 epoch）を現在の初期値（2000 / 15）へ統一しました。
+- Warmupと総STEP数の関係、キャプション参照、キャプション拡張子、Block swapの範囲などの検証を修正しました。
+- 導入済みの環境・モデル・データセット・プロジェクトの再作成は不要です。アプリ本体を更新し、通常の「学習を開始」で新しい実行設定を生成してください。
+
 ## v0.3.1の修正
 
 - `prior_loss_weight`をdataset.tomlへ書き出して学習が停止する不具合を修正。sd-scriptsの仕様に合わせtrain.tomlへ出力します。

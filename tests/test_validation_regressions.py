@@ -75,5 +75,18 @@ class ValidationRegressionTests(unittest.TestCase):
         self.assertTrue(resume_limit_changed(self.project, info))
 
 
+    def test_skip_blocks_default_and_bounds(self):
+        self.assertEqual(self.project['settings']['memory']['gradient_checkpointing_skip_blocks'], 0)
+        self.project['settings']['memory']['gradient_checkpointing_skip_blocks'] = 28
+        self.assertEqual(validate(self.project), [])
+        self.project['settings']['memory']['gradient_checkpointing_skip_blocks'] = 29
+        self.assertTrue(any('skip' in e for e in validate(self.project)))
+
+    def test_skip_blocks_reach_training_config(self):
+        from anima_trainer.core import training_config
+        self.project['settings']['memory']['gradient_checkpointing_skip_blocks'] = 7
+        config = training_config(self.project, self.root / 'run')
+        self.assertEqual(config['gradient_checkpointing_skip_blocks'], 7)
+
 if __name__ == '__main__':
     unittest.main()

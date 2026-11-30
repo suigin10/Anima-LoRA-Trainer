@@ -127,6 +127,7 @@ FIELDS = {'model': {'pretrained_model_name_or_path': ('Anima DiT',
               'scale_weight_norms': ('LoRA weight norm上限（0: 無効）', 0.0, None, '上限を超えたLoRA重みを学習中に縮小する正則化')},
  'memory': {'blocks_to_swap': ('CPU にスワップするブロック数', 0, None, '0で無効。最大値はモデルから検出。CPU / Unsloth offloadと排他'),
             'gradient_checkpointing': ('Gradient checkpointing', True, None, 'メモリ削減のため通常 ON'),
+            'gradient_checkpointing_skip_blocks': ('Checkpointing を省略する後方ブロック数', 0, None, 'sd-scripts用。後ろのブロックの再計算を省いて高速化します。VRAMは増えます。Gradient checkpointing OFF時は無効'),
             'cpu_offload_checkpointing': ('CPU offload checkpointing',
                                           False,
                                           None,
@@ -401,6 +402,7 @@ def validate(project, env=None, files=False):
         require(0 <= s[group][key] <= 1, tr('{p0}: 0〜1 にしてください', p0=key))
     if is_sd_scripts:
         require(0 <= m['blocks_to_swap'] <= 26, tr('Block swap は 0〜26 にしてください'))
+        require(0 <= m['gradient_checkpointing_skip_blocks'] <= 28, tr('Gradient checkpointing skip は 0〜28 にしてください'))
         modes = sum([m['blocks_to_swap'] > 0, m['cpu_offload_checkpointing'], m['unsloth_offload_checkpointing']])
         require(modes <= 1, tr('Block swap / CPU offload / Unsloth はいずれか 1 つだけ選んでください'))
     require(not (m['cache_latents_to_disk'] and not m['cache_latents']), tr('ディスク Latent キャッシュには Latent キャッシュを ON にしてください'))

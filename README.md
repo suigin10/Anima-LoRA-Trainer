@@ -4,10 +4,10 @@ Windows向けのAnima専用LoRA学習GUI。MOSS-LoRA-Trainerの画面構成・�
 
 ## ダウンロード
 
-- [v0.3.1 修正済み通常版ZIP](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.3.1/Anima-LoRA-Trainer-v0.3.1.zip)
-- [SHA256](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.3.1/Anima-LoRA-Trainer-v0.3.1.zip.sha256)
+- [v0.3.2 通常版ZIP](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.3.2/Anima-LoRA-Trainer-v0.3.2.zip)
+- [SHA256](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.3.2/Anima-LoRA-Trainer-v0.3.2.zip.sha256)
 
-通常版ZIPにはv0.3.1の修正を反映済みです。修正パッチの適用は不要です。
+通常版ZIPにはv0.3.2の変更を反映済みです。修正パッチの適用は不要です。
 
 ## 起動
 

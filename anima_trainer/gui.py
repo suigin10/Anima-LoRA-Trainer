@@ -238,7 +238,7 @@ class ResumeDialog(tk.Toplevel):
         limit_row.pack(fill='x', pady=6)
         self.target_label = ttk.Label(limit_row, text=tr('総 STEP 上限'))
         self.target_label.pack(side='left', padx=(0, 8))
-        self.target = tk.StringVar(value='4000')
+        self.target = tk.StringVar(value=str(defaults()['training']['max_train_steps']))
         self.target_entry = ttk.Entry(limit_row, textvariable=self.target, width=10)
         self.target_entry.pack(side='left')
         self.preview = tk.StringVar()
@@ -269,10 +269,10 @@ class ResumeDialog(tk.Toplevel):
         info = self.items[int(selection[0])]
         source = info.get('snapshot')
         training = source['settings']['training'] if source else self.app.collect()['settings']['training']
-        total = training.get('max_train_steps', 4000)
+        total = training.get('max_train_steps', defaults()['training']['max_train_steps'])
         # Keep the existing plan initially. Completed states can be extended by
         # editing this value; never silently add steps or change epoch mode.
-        self.target.set(total or training.get('max_train_epochs', 10))
+        self.target.set(total or training.get('max_train_epochs', defaults()['training']['max_train_epochs']))
         self.target_mode = 'steps' if total else 'epochs'
         self.target_label.configure(text=tr('総 STEP 上限') if total else tr('総 Epoch 上限'))
         self.restore.set(bool(source))

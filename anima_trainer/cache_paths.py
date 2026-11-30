@@ -33,9 +33,12 @@ def install_cache_paths(strategy, project, root):
         # Caption content participates, so editing text invalidates cached embeddings.
         caption = image.with_suffix(extension)
         if not caption.is_file():
-            parts = str(image.with_suffix('')).split('_')
+            # Split the file name only, and keep the fallback in the image's
+            # own folder; splitting the full path could pick up a caption
+            # file outside the dataset folder (see core.caption_audit).
+            parts = image.stem.split('_')
             if len(parts) >= 5:
-                caption = Path('_'.join(parts[:-4]) + extension)
+                caption = image.parent / ('_'.join(parts[:-4]) + extension)
         caption_bytes = caption.read_bytes().hex() if text and caption.is_file() else ''
         key = digest([identity(image), caption_bytes])
         folder = cache_root / key

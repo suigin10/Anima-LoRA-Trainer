@@ -389,13 +389,16 @@ def validate(project, env=None, files=False):
                     tr('再スタートにはwarmup後に周期数以上のSTEP数が必要です。'))
     for key in ('max_train_steps', 'lr_warmup_steps', 'save_every_n_steps', 'save_every_n_epochs', 'max_grad_norm', 'seed'):
         require(t[key] >= 0, tr('{p0}: 0 以上にしてください', p0=key))
+    if t['max_train_steps'] > 0 and t['lr_scheduler'] not in ('constant', 'adafactor'):
+        require(t['lr_warmup_steps'] < t['max_train_steps'],
+                tr('Warmupは総STEP数より小さくしてください。'))
     require(bool(re.fullmatch(r'[^<>:"/\\|?*\x00-\x1f]+', t['output_name'])) and t['output_name'] not in ('.', '..') and not t['output_name'].endswith((' ', '.')), tr('出力 LoRA 名に使用できない文字があります'))
     require(not re.fullmatch(r'(?i)(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?', t['output_name']), tr('Windows の予約名は出力名に使用できません'))
-    require(d['caption_extension'].startswith('.') and not re.search(r'[/\\\s]', d['caption_extension']), tr('キャプション拡張子は .txt の形式で入力してください'))
+    require(bool(re.fullmatch(r'\.[A-Za-z0-9]+', d['caption_extension'])), tr('キャプション拡張子は .txt の形式で入力してください'))
     for group, key in (('dataset', 'caption_dropout_rate'), ('flow', 'rank_dropout'), ('flow', 'module_dropout')):
         require(0 <= s[group][key] <= 1, tr('{p0}: 0〜1 にしてください', p0=key))
     if is_sd_scripts:
-        require(m['blocks_to_swap'] >= 0, tr('Block swap は 0 以上にしてください'))
+        require(0 <= m['blocks_to_swap'] <= 26, tr('Block swap は 0〜26 にしてください'))
         modes = sum([m['blocks_to_swap'] > 0, m['cpu_offload_checkpointing'], m['unsloth_offload_checkpointing']])
         require(modes <= 1, tr('Block swap / CPU offload / Unsloth はいずれか 1 つだけ選んでください'))
     require(not (m['cache_latents_to_disk'] and not m['cache_latents']), tr('ディスク Latent キャッシュには Latent キャッシュを ON にしてください'))
@@ -433,12 +436,14 @@ def validate(project, env=None, files=False):
     if s['samples']['enabled']:
         require(any(line.strip() and not line.strip().startswith('#') for line in s['samples']['prompts'].splitlines()), tr('サンプルプロンプトを入力してください'))
         require(s['samples']['sample_every_n_epochs'] >= 0 and s['samples']['sample_every_n_steps'] >= 0 and (s['samples']['sample_every_n_epochs'] > 0 or s['samples']['sample_every_n_steps'] > 0), tr('サンプル生成間隔を steps または epoch で 1 以上にしてください'))
-    sample = s['samples']
-    for key in ('width', 'height'):
-        require(sample[key] >= 16 and sample[key] % 16 == 0, tr('生成 {p0}: 16 以上の 16 の倍数にしてください', p0=key))
-    require(sample['infer_steps'] >= 1, tr('生成ステップ数は 1 以上にしてください'))
-    require(sample['cfg'] >= 0 and sample['flow_shift'] > 0 and sample['sample_seed'] >= 0, tr('生成 CFG / seed は 0 以上、生成 shift は正数にしてください'))
-    require(not re.search(r'[\r\n]|--', sample['negative_prompt']), tr('共通 Negative prompt に改行や -- は使用できません'))
+        # Sample settings are exported only when samples are enabled; do not
+        # let stale values in a disabled section block an otherwise valid run.
+        sample = s['samples']
+        for key in ('width', 'height'):
+            require(sample[key] >= 16 and sample[key] % 16 == 0, tr('生成 {p0}: 16 以上の 16 の倍数にしてください', p0=key))
+        require(sample['infer_steps'] >= 1, tr('生成ステップ数は 1 以上にしてください'))
+        require(sample['cfg'] >= 0 and sample['flow_shift'] > 0 and sample['sample_seed'] >= 0, tr('生成 CFG / seed は 0 以上、生成 shift は正数にしてください'))
+        require(not re.search(r'[\r\n]|--', sample['negative_prompt']), tr('共通 Negative prompt に改行や -- は使用できません'))
     require(any(not sub.get('is_reg',False) for sub in project['subsets']),tr('教師画像のサブセットが1つ以上必要です。正則化画像だけでは学習できません。'))
     require(bool(project['subsets']), tr('画像サブセットを 1 件以上追加してください'))
     for i, sub in enumerate(project['subsets'], 1):
@@ -517,6 +522,9 @@ def state_info(folder):
             for group, values in saved['settings'].items():
                 if group not in FIELDS or not isinstance(values, dict) or any(key not in FIELDS[group] for key in values):
                     raise ValueError(tr('snapshot の設定形式が不正です'))
+            output_name = saved['settings'].get('training', {}).get('output_name', 'anima_lora')
+            if not isinstance(output_name, str):
+                raise ValueError(tr('snapshot の設定形式が不正です'))
             info['snapshot'] = saved
             info['final'] = folder.name == saved['settings'].get('training', {}).get('output_name', 'anima_lora') + '-state'
         except (OSError, ValueError) as exc:
@@ -546,9 +554,11 @@ def resume_limit_changed(project, info):
     if not source:
         return True
     before, after = source['settings']['training'], project['settings']['training']
-    if before.get('max_train_steps', 4000) or after['max_train_steps']:
-        return before.get('max_train_steps', 4000) != after['max_train_steps']
-    return before.get('max_train_epochs', 10) != after['max_train_epochs']
+    default_steps = defaults()['training']['max_train_steps']
+    default_epochs = defaults()['training']['max_train_epochs']
+    if before.get('max_train_steps', default_steps) or after['max_train_steps']:
+        return before.get('max_train_steps', default_steps) != after['max_train_steps']
+    return before.get('max_train_epochs', default_epochs) != after['max_train_epochs']
 
 
 def discover_states(project_dir):
@@ -702,7 +712,7 @@ def write_run(project, env, run_dir):
 
 def caption_audit(folder, extension='.txt', multiline=True):
     """Read captions using sd-scripts naming rules; never edit dataset files."""
-    if not extension.startswith('.') or re.search(r'[/\\\s]', extension):
+    if not re.fullmatch(r'\.[A-Za-z0-9]+', extension):
         raise ValueError(tr('キャプション拡張子は .txt の形式で入力してください'))
     result = {key: [] for key in ('images', 'matched', 'readable', 'missing', 'empty', 'encoding_errors', 'read_errors', 'name_hints')}
     folder = Path(folder)
@@ -712,9 +722,12 @@ def caption_audit(folder, extension='.txt', multiline=True):
     for image in result['images']:
         base = str(image.with_suffix(''))
         candidates = [Path(base + extension)]
-        tokens = base.split('_')
+        # Split the file name only: splitting the full path let underscores in
+        # folder names count toward the gate and could resolve the fallback
+        # caption to a file outside the dataset folder.
+        tokens = image.stem.split('_')
         if len(tokens) >= 5:
-            candidates.append(Path('_'.join(tokens[:-4]) + extension))
+            candidates.append(image.parent / ('_'.join(tokens[:-4]) + extension))
         caption = next((p for p in candidates if p.is_file()), None)
         if caption is None:
             result['missing'].append((image, candidates[0]))

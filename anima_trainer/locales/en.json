@@ -513,6 +513,8 @@
   "Anima対応sd-scriptsを専用環境に導入します。標準AttentionではTriton不要。": "Install Anima sd-scripts in an isolated environment. Standard attention does not require Triton.",
   "Anima用のQwen-Image VAEを指定": "Select the Qwen-Image VAE for Anima.",
   "Block swap は 0 以上にしてください": "Block swap must be zero or greater.",
+  "Warmupは総STEP数より小さくしてください。": "Warmup must be smaller than the total number of steps.",
+  "Block swap は 0〜26 にしてください": "Block swap must be between 0 and 26.",
   "Block swapはこのモデルでは0〜{p0}にしてください。": "Block swap must be between 0 and {p0} for this model.",
   "Compile cache上限": "Compile cache limit",
   "Compile cache上限は1以上にしてください": "Compile cache limit must be at least 1.",

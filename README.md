@@ -4,10 +4,10 @@ Windows向けのAnima専用LoRA学習GUI。MOSS-LoRA-Trainerの画面構成・�
 
 ## ダウンロード
 
-- [v0.3.2 通常版ZIP](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.3.2/Anima-LoRA-Trainer-v0.3.2.zip)
-- [SHA256](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.3.2/Anima-LoRA-Trainer-v0.3.2.zip.sha256)
+- [v0.3.3 通常版ZIP](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.3.3/Anima-LoRA-Trainer-v0.3.3.zip)
+- [SHA256](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.3.3/Anima-LoRA-Trainer-v0.3.3.zip.sha256)
 
-通常版ZIPにはv0.3.2の変更を反映済みです。修正パッチの適用は不要です。
+通常版ZIPにはv0.3.3の変更を反映済みです。修正パッチの適用は不要です。
 
 ## 起動
 
@@ -19,6 +19,11 @@ Windows向けのAnima専用LoRA学習GUI。MOSS-LoRA-Trainerの画面構成・�
 6. 「学習前チェック」→「学習を開始」。出力は「最新の学習フォルダ」から開けます。
 
 コマンドからの起動: `python launch.py`。GPU学習にはCUDA / bf16対応のNVIDIA GPUが必要です。GUI起動時に学習パッケージはインストールしません。
+
+## v0.3.3の変更
+
+- 起動時に読み込めないプロジェクトがあるとアプリ全体が起動できなかった問題を修正。壊れたプロジェクトは名前と理由を警告で表示して一覧から除外し、正常なプロジェクトで起動します。プロジェクトの作成・保存・削除も壊れたプロジェクトに引きずられません。
+- 導入済みの環境・モデル・データセット・プロジェクトの再作成は不要です。アプリ本体を更新し、通常の「学習を開始」で新しい実行設定を生成してください。
 
 ## v0.3.2の変更
 

@@ -1,8 +1,10 @@
+import json
 from pathlib import Path
 import tempfile
 import tkinter as tk
 from tkinter import ttk
 import unittest
+from unittest.mock import patch
 from anima_trainer.gui import App, ProjectDialog, ResumeDialog
 
 
@@ -15,6 +17,23 @@ class GuiTests(unittest.TestCase):
         self.app.withdraw()
         self.errors=[]
         self.app.report_callback_exception=lambda *e:self.errors.append(e)
+
+    def test_app_starts_when_a_project_file_is_broken(self):
+        bad = self.app.store.create('broken')
+        path = self.app.store.directory(bad) / 'project.json'
+        data = json.loads(path.read_text(encoding='utf-8'))
+        data['settings']['training']['kohaku_clean_end_share'] = ''
+        path.write_text(json.dumps(data), encoding='utf-8')
+        with patch('anima_trainer.gui.messagebox.showwarning') as warning:
+            restarted = App(self.temp.name)
+        try:
+            self.assertEqual(len(restarted.load_problems), 1)
+            self.assertIn('broken', restarted.load_problems[0][1])
+            self.assertIn('kohaku_clean_end_share', restarted.load_problems[0][2])
+            self.assertIsNotNone(restarted.project)
+            warning.assert_called_once()
+        finally:
+            restarted.destroy()
 
     def test_speed_button_preserves_hyperparameters(self):
         before=self.app.collect()

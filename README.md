@@ -4,10 +4,10 @@ Windows向けのAnima専用LoRA学習GUI。MOSS-LoRA-Trainerの画面構成・�
 
 ## ダウンロード
 
-- [v0.3.3 通常版ZIP](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.3.3/Anima-LoRA-Trainer-v0.3.3.zip)
-- [SHA256](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.3.3/Anima-LoRA-Trainer-v0.3.3.zip.sha256)
+- [v0.4.0 通常版ZIP](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.4.0/Anima-LoRA-Trainer-v0.4.0.zip)
+- [SHA256](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.4.0/Anima-LoRA-Trainer-v0.4.0.zip.sha256)
 
-通常版ZIPにはv0.3.3の変更を反映済みです。修正パッチの適用は不要です。
+通常版ZIPにはv0.4.0の変更を反映済みです。修正パッチの適用は不要です。
 
 ## 起動
 
@@ -19,6 +19,11 @@ Windows向けのAnima専用LoRA学習GUI。MOSS-LoRA-Trainerの画面構成・�
 6. 「学習前チェック」→「学習を開始」。出力は「最新の学習フォルダ」から開けます。
 
 コマンドからの起動: `python launch.py`。GPU学習にはCUDA / bf16対応のNVIDIA GPUが必要です。GUI起動時に学習パッケージはインストールしません。
+
+## v0.4.0の変更
+
+- 「04 VRAM」に「キャラ高速 (12GB)」プリセットを追加。単体キャラ・60〜90枚前後のデータセット向けに、1024px・Rank/Alpha 16/16・AdamW8bit・LR 5e-5・cosineの実績値を土台に、上限を1800 STEP（良好なチェックポイントが観測された1550〜1700を含む範囲）・100 STEP保存とし、Checkpointing省略4ブロックで再計算を減らします。モデルパスと画像フォルダは変更しません。新規プロジェクトの初期値そのものは変更していません。
+- Prodigyで学習する場合は、プリセット適用後にOptimizerをProdigyへ切り替えてください。学習率は従来どおりOptimizer切替で自動変更しません。
 
 ## v0.3.3の変更
 

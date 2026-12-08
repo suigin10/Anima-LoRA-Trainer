@@ -24,6 +24,7 @@ from .icons import load as load_icons, decorate as decorate_icons
 from .core import (FIELDS, ENV_DEFAULTS, ProjectStore, Runner, atomic_json,
                    command, dataset_config, dataset_report, defaults, dump_toml, probe,
                    probe_errors, sample_prompts_text, state_info, discover_states,
+                   apply_fast_character_preset,
                    resume_differences, training_config, validate, write_run)
 from .progress import TrainingProgress, duration
 from .telemetry import GpuMonitor
@@ -553,6 +554,7 @@ class App(tk.Tk):
                 presets = ttk.Frame(page.body)
                 presets.grid(row=0, column=0, columnspan=3, sticky='ew', pady=(0, 12))
                 ttk.Button(presets, text=tr('学習条件を保って速度設定'), command=self.apply_speed_settings).pack(side='left', padx=4)
+                ttk.Button(presets, text=tr('キャラ高速 (12GB)'), command=self.apply_fast_character_preset).pack(side='left', padx=4)
                 ttk.Button(presets, text=tr('設定ガイド'), command=self.show_settings_guide).pack(side='right', padx=4)
                 row = 1
             if group == 'training':
@@ -1285,6 +1287,22 @@ class App(tk.Tk):
             self.status.set(tr('層別LRを適用しました。学習率の詳細設定・正規表現の優先指定も確認してください。'))
         except (ValueError,KeyError,tk.TclError) as exc:
             messagebox.showerror(tr('層別LR'),str(exc),parent=self)
+
+    def apply_fast_character_preset(self):
+        try:
+            p = self.collect()
+            updates = apply_fast_character_preset(p['settings'])
+            for group, values in updates.items():
+                for key, value in values.items():
+                    if (group, key) in self.variables:
+                        self.variables[(group, key)].set(alpha_text(value) if key == 'network_alpha' else value)
+                    if (group, key) in self.texts:
+                        widget = self.texts[(group, key)]
+                        widget.delete('1.0', 'end')
+                        widget.insert('1.0', value)
+            self.status.set(tr('キャラ高速プリセットを適用しました。1800 STEP・100 STEP保存・Checkpointing省略4ブロックです。モデルと画像フォルダは変更していません。'))
+        except (ValueError, tk.TclError) as exc:
+            messagebox.showerror(tr('キャラ高速 (12GB)'), str(exc), parent=self)
 
     def apply_speed_settings(self):
         try:

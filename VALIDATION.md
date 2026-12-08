@@ -1,6 +1,6 @@
-# Validation — 2026-11-30
+# Validation — 2026-12-08
 
-Build: Anima LoRA Trainer 0.3.3
+Build: Anima LoRA Trainer 0.4.0
 GUI baseline: suigin10/MOSS-LoRA-Trainer 74fe3171dfa1509bc8bb325e34f49b1b4d66dd1a
 Backend target: kohya-ss/sd-scripts cb70b96858477e716a2096292ab8aab433277f38
 
@@ -24,6 +24,17 @@ Backend target: kohya-ss/sd-scripts cb70b96858477e716a2096292ab8aab433277f38
 - End-to-end speed/VRAM comparisons, torch.compile performance, and the optional separate LLM Adapter weight overlay on a real model.
 
 Model weights are not bundled. New defaults use LR 0.00005, 2000 steps, save every 100 steps; resolution is 1024px. No measured end-to-end speedup or VRAM capacity guarantee is claimed. Anima 2.9B / 40-layer training and SageAttention training are not supported.
+
+## v0.4.0 fast character preset
+
+- New unit tests pin the preset values (1800 steps, save every 100, skip
+  blocks 4, caches on, compile off) and confirm that core defaults and
+  model paths are unchanged by it. Full suite in this environment:
+  101 tests ran, 98 passed and 3 skipped (the 3 skips need the optional
+  sd-scripts source / GPU-only paths).
+- Not verified: end-to-end GPU training at 1800 steps, the actual speed
+  or VRAM effect of skipping 4 checkpointing blocks on the user's
+  RTX 4070, and LoRA quality from the preset. These need a real run.
 
 ## Reproduce
 

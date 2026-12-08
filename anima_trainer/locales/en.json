@@ -675,5 +675,9 @@
   "用途: 正則化画像": "Purpose: regularization images",
   "用途: 教師画像": "Purpose: training images",
   "教師画像 {p0} 枚相当 / 正則化画像 {p1} 枚相当。正則化の補充とbucket端数により実STEP数は変わります。": "Training samples: {p0}; regularization samples: {p1}. Balancing and bucket rounding affect actual steps.",
-  "例: blocks[.]0[.]cross_attn[.].*=2.5e-5。層別LRより優先": "Example: blocks[.]0[.]cross_attn[.].*=2.5e-5. Overrides component LR."
+  "例: blocks[.]0[.]cross_attn[.].*=2.5e-5。層別LRより優先": "Example: blocks[.]0[.]cross_attn[.].*=2.5e-5. Overrides component LR.",
+  "キャラ高速 (12GB)": "Fast Character (12GB)",
+  "キャラ高速 512 (12GB)": "Fast Character 512 (12GB)",
+  "キャラ高速プリセットを適用しました。1800 STEP・100 STEP保存・Checkpointing省略4ブロックです。モデルと画像フォルダは変更していません。": "Applied the Fast Character preset: 1800 steps, save every 100 steps, 4 checkpointing-skip blocks. Model and image folders were not changed.",
+  "キャラ高速プリセットを適用しました。6500 STEP・250 STEP保存です。モデルと画像フォルダ、学習エンジンは変更していません。": "Applied the Fast Character preset: 6500 steps, save every 250 steps. Model, image folders and training engine were not changed."
 }

@@ -62,3 +62,12 @@ Animaの層別LR
 - 正則化画像は手動で用意。画像内容やタグの偏りは自分で確認してください。
 
 U-Netのみ学習という内部フラグは、AnimaではDiTのLoRAのみを指します。Text EncoderのQwen3とLLM Adapterは学習しません。
+
+## キャラ高速プリセット（v0.4.0、12GB向け）
+
+「04 VRAM」の「キャラ高速 (12GB)」ボタンで適用します。単体キャラ・60〜90枚前後を想定し、新規初期値（実績値）はそのままに、次の2点だけを変えます。
+
+- 上限 2000 → 1800 STEP（良好なチェックポイントが観測された1550〜1700を含む。保存は従来どおり100 STEPごと）
+- Checkpointing省略を0 → 4ブロック（後方4ブロックの再計算を省く。VRAMは増えるため、不足する場合は0へ戻してください）
+
+解像度1024px、Rank/Alpha 16/16、AdamW8bit、LR 5e-5、Weight decay 0.01、cosine、Warmup 0、Caption dropout 0.05、Latent／テキストのディスクキャッシュON、torch.compile OFFは初期値と同じです。Prodigyを使う場合は適用後にOptimizerを切り替えてください（LRは自動変更しません）。1800 STEPでの品質とskip 4の速度・VRAMは、利用者の実機での確認待ちです。

@@ -226,6 +226,36 @@ def defaults(backend_name='sd-scripts', *, legacy=False):
     return {group: {key: copy.deepcopy(spec[1]) for key, spec in values.items()} for group, values in FIELDS.items()}
 
 
+def apply_fast_character_preset(settings):
+    """Fast single-character preset for a 12GB GPU and a ~60-90 image dataset.
+
+    Values are the measured defaults with two changes: the step cap moves
+    from 2000 to 1800 (good checkpoints were observed at 1550-1700) and the
+    last 4 blocks skip gradient checkpointing (faster, uses more VRAM).
+    Model paths, subsets and sample prompts are left untouched.
+    """
+    updates = {
+        'dataset': {'resolution': 1024, 'batch_size': 1, 'enable_bucket': True,
+                    'caption_dropout_rate': 0.05},
+        'training': {'network_dim': 16, 'network_alpha': 16.0,
+                     'learning_rate': 5e-05, 'optimizer_type': 'AdamW8bit',
+                     'weight_decay': '0.01', 'lr_scheduler': 'cosine',
+                     'lr_warmup_steps': 0, 'max_train_steps': 1800,
+                     'save_every_n_steps': 100, 'save_every_n_epochs': 0,
+                     'resume': '', 'network_weights': ''},
+        'memory': {'blocks_to_swap': 0, 'gradient_checkpointing': True,
+                   'gradient_checkpointing_skip_blocks': 4,
+                   'cache_latents': True, 'cache_latents_to_disk': True,
+                   'cache_text_encoder_outputs': True,
+                   'cache_text_encoder_outputs_to_disk': True,
+                   'compile': False},
+        'flow': {'timestep_sampling': 'shift', 'discrete_flow_shift': 3.0},
+    }
+    for group, values in updates.items():
+        settings[group].update(values)
+    return updates
+
+
 def migrate_project(project):
     if not isinstance(project,dict) or project.get('kind') != PROJECT_KIND:
         return

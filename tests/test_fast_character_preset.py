@@ -30,7 +30,7 @@ class FastCharacterPresetTest(unittest.TestCase):
         self.assertEqual(settings['model']['pretrained_model_name_or_path'], 'model.safetensors')
         fresh = defaults()
         self.assertEqual(fresh['training']['max_train_steps'], 2000)
-        self.assertEqual(fresh['memory']['gradient_checkpointing_skip_blocks'], 0)
+        self.assertEqual(fresh['memory']['gradient_checkpointing_skip_blocks'], 2)
 
 
 if __name__ == '__main__':

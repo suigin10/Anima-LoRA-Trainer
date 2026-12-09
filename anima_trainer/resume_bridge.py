@@ -136,6 +136,8 @@ def main():
         install_state_retention(checkpoint_io)
         print('Anima LoRA Trainer: keep latest completed state only; LoRA saves are unchanged', flush=True)
     print('Anima LoRA Trainer: cumulative STEP / resume compatibility enabled', flush=True)
+    from anima_fast import install
+    install(config)
     runpy.run_path(str(backend / 'anima_train_network.py'), run_name='__main__')
 
 

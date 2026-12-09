@@ -2,7 +2,7 @@ name: Publish release
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'release/v0.4.1-test']
     paths: ['dist/**', '.github/workflows/release.yml']
   workflow_dispatch:
 
@@ -14,7 +14,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  windows-tests:
+    if: github.ref == 'refs/heads/release/v0.4.1-test'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -X utf8 -m unittest discover -s tests -v
   release:
+    needs: windows-tests
+    if: ${{ !cancelled() && (needs.windows-tests.result == 'success' || (github.ref == 'refs/heads/main' && needs.windows-tests.result == 'skipped')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -26,10 +37,19 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile
-          import hashlib, json, os, re
-          version = re.search(r'__version__ = "([0-9]+\.[0-9]+\.[0-9]+)"', Path('anima_trainer/__init__.py').read_text()).group(1)
+          import hashlib, json, os, re, subprocess
+          version = re.search(r'__version__ = "([0-9]+\.[0-9]+\.[0-9]+(?:-test)?)"', Path('anima_trainer/__init__.py').read_text()).group(1)
           name = f'Anima-LoRA-Trainer-v{version}.zip'
           archive = Path('dist') / name
+          if version.endswith('-test'):
+              paths = subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')
+              paths = [p for p in paths if p and not p.startswith(('.github/', 'dist/')) and p != 'MANIFEST.sha256.json']
+              manifest = {p: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in paths}
+              with ZipFile(archive, 'w', compression=8) as z:
+                  for path in paths:
+                      z.write(path, 'Anima-LoRA-Trainer/' + path)
+                  z.writestr('Anima-LoRA-Trainer/MANIFEST.sha256.json', json.dumps(manifest, indent=2) + '\n')
+              archive.with_suffix('.zip.sha256').write_text(f'{hashlib.sha256(archive.read_bytes()).hexdigest()}  {name}\n')
           checksum = archive.with_suffix('.zip.sha256').read_text().split()
           assert checksum == [hashlib.sha256(archive.read_bytes()).hexdigest(), name]
           with ZipFile(archive) as z:
@@ -61,4 +81,8 @@ jobs:
             gh release create "$TAG" --target "$GITHUB_SHA" --title "Anima LoRA Trainer $TAG" --notes-file ".github/release-notes/$TAG.md" --draft
           fi
           gh release upload "$TAG" "dist/Anima-LoRA-Trainer-$TAG.zip" "dist/Anima-LoRA-Trainer-$TAG.zip.sha256" --clobber
-          gh release edit "$TAG" --draft=false --latest
+          if [[ "$TAG" == *-test ]]; then
+            gh release edit "$TAG" --draft=false --prerelease --latest=false
+          else
+            gh release edit "$TAG" --draft=false --latest
+          fi

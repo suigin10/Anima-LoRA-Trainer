@@ -223,7 +223,10 @@ FIELDS = {'model': {'pretrained_model_name_or_path': ('Anima DiT',
 ENV_DEFAULTS = {"python": "", "sd_scripts": ""}
 
 def defaults(backend_name='sd-scripts', *, legacy=False):
-    return {group: {key: copy.deepcopy(spec[1]) for key, spec in values.items()} for group, values in FIELDS.items()}
+    settings = {group: {key: copy.deepcopy(spec[1]) for key, spec in values.items()} for group, values in FIELDS.items()}
+    if not legacy:
+        settings['memory']['gradient_checkpointing_skip_blocks'] = 2
+    return settings
 
 
 def apply_fast_character_preset(settings):

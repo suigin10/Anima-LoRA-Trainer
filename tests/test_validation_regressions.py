@@ -76,7 +76,7 @@ class ValidationRegressionTests(unittest.TestCase):
 
 
     def test_skip_blocks_default_and_bounds(self):
-        self.assertEqual(self.project['settings']['memory']['gradient_checkpointing_skip_blocks'], 0)
+        self.assertEqual(self.project['settings']['memory']['gradient_checkpointing_skip_blocks'], 2)
         self.project['settings']['memory']['gradient_checkpointing_skip_blocks'] = 28
         self.assertEqual(validate(self.project), [])
         self.project['settings']['memory']['gradient_checkpointing_skip_blocks'] = 29

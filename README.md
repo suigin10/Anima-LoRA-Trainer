@@ -20,6 +20,10 @@ Windows向けのAnima専用LoRA学習GUI。MOSS-LoRA-Trainerの画面構成・�
 
 コマンドからの起動: `python launch.py`。GPU学習にはCUDA / bf16対応のNVIDIA GPUが必要です。GUI起動時に学習パッケージはインストールしません。
 
+## v0.4.1-test
+
+RoPE、LoRA、凍結LLM Adapterを高速化し、対応環境ではTritonも使用します。新規プロジェクトの基準解像度は1024pxで、末尾2ブロックの再計算を省略します。[テスト版の詳細](https://github.com/suigin10/Anima-LoRA-Trainer/releases/tag/v0.4.1-test)
+
 ## v0.4.0の変更
 
 - 「04 VRAM」に「キャラ高速 (12GB)」プリセットを追加。単体キャラ・60〜90枚前後のデータセット向けに、1024px・Rank/Alpha 16/16・AdamW8bit・LR 5e-5・cosineの実績値を土台に、上限を1800 STEP（良好なチェックポイントが観測された1550〜1700を含む範囲）・100 STEP保存とし、Checkpointing省略4ブロックで再計算を減らします。モデルパスと画像フォルダは変更しません。新規プロジェクトの初期値そのものは変更していません。

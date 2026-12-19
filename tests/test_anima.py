@@ -118,13 +118,17 @@ class AnimaTests(unittest.TestCase):
         p=self.root/'bad.safetensors';p.write_bytes(struct.pack('<Q',2**40))
         with self.assertRaises(ValueError):header(p)
 
-    def test_anima_29b_is_explicitly_rejected(self):
+    def test_anima_29b_is_accepted(self):
         values={f'blocks.{i}.self_attn.q_proj.weight':{'dtype':'BF16'} for i in range(40)}
         values['blocks.0.cross_attn.q_proj.weight']={'dtype':'BF16'}
         values['llm_adapter.out_proj.weight']={'dtype':'BF16'}
         p=self.root/'anima-2.9B.safetensors';tensor_file(p,values)
         s=self.project['settings'];s['model']['pretrained_model_name_or_path']=str(p)
-        self.assertTrue(any('2.9B' in e for e in model_errors(s)))
+        self.assertEqual(model_errors(s),[])
+        s['memory']['blocks_to_swap']=38
+        self.assertEqual(model_errors(s),[])
+        s['memory']['blocks_to_swap']=39
+        self.assertTrue(model_errors(s));s['memory']['blocks_to_swap']=0
 
     def test_model_architecture_quantization_adapter_and_swap(self):
         values={f'net.blocks.{i}.self_attn.q_proj.weight':{'dtype':'BF16'} for i in range(28)}

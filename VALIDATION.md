@@ -1,15 +1,17 @@
-# Validation — 2026-12-08
+# Validation — 2026-12-19
 
-Build: Anima LoRA Trainer 0.4.0
+Build: Anima LoRA Trainer 0.5.0
 GUI baseline: suigin10/MOSS-LoRA-Trainer 74fe3171dfa1509bc8bb325e34f49b1b4d66dd1a
-Backend target: kohya-ss/sd-scripts cb70b96858477e716a2096292ab8aab433277f38
+Backend target: kohya-ss/sd-scripts 88ff6b5391e89822d0463df8769591273d0d28b1
 
 ## Verified
 
 - Python syntax compilation for the distributed modules.
-- 102 automated tests (97 passed and 5 skipped in the pre-release run on Linux/Xvfb), including Anima schema/export checks, actual upstream schema/blueprint integration, cache conflict and invalidation, safetensors headers and explicit 2.9B rejection, archive traversal rejection, project storage/migration, resume counters, state retention, GUI project copy/save/reopen, JA/EN switching, equal separated Qwen3 button dimensions, folded Flow controls, scheduler combinations, extra argument parsing, and preservation of training hyperparameters by the runtime-speed button.
+- 102 automated tests (97 passed and 5 skipped in the pre-release run on Linux/Xvfb), including Anima schema/export checks, actual upstream schema/blueprint integration, cache conflict and invalidation, safetensors headers and 2.9B (40-layer) acceptance with per-model block swap bounds, archive traversal rejection, project storage/migration, resume counters, state retention, GUI project copy/save/reopen, JA/EN switching, equal separated Qwen3 button dimensions, folded Flow controls, scheduler combinations, extra argument parsing, and preservation of training hyperparameters by the runtime-speed button.
 - CPU PyTorch / Accelerate optimizer-state restoration and scheduler-extension integration tests.
 - Resume compatibility patch compiles against the actual pinned upstream train_network.py, with and without scheduler recalculation.
+- The pinned sd-scripts v0.13.1 loader infers the DiT block count from the checkpoint (28 or 40); the trainer-side LLM Adapter overlay hook point was re-verified against the new loader source.
+- Every exported training argument (56 keys of a default project) exists in the pinned upstream argument definitions.
 - Every exported training argument (including samples, compile, swap and resume options) exists in the pinned upstream argument definitions.
 - GUI launched on Windows and visually inspected with the blue theme. Five setting tabs and one run/log tab; Flow controls are in tab 03's Advanced settings. Model details are folded by default.
 - A small Fused AdamW backward/update executed successfully on the available RTX 4070 with PyTorch 2.7.0+cu128. This checks the fused optimizer primitive, not Anima training performance.
@@ -23,7 +25,7 @@ Backend target: kohya-ss/sd-scripts cb70b96858477e716a2096292ab8aab433277f38
 - Windows GUI launch and visual inspection were not repeated for 0.3.3; the 0.3.1 inspection stands. The dataset audit, gradient_checkpointing_skip_blocks option and broken-project startup tolerance were verified through unit/GUI tests and config generation, not an end-to-end GPU run.
 - End-to-end speed/VRAM comparisons, torch.compile performance, and the optional separate LLM Adapter weight overlay on a real model.
 
-Model weights are not bundled. New defaults use LR 0.00005, 2000 steps, save every 100 steps; resolution is 1024px. No measured end-to-end speedup or VRAM capacity guarantee is claimed. Anima 2.9B / 40-layer training and SageAttention training are not supported.
+Model weights are not bundled. New defaults use LR 0.00005, 2000 steps, save every 100 steps; resolution is 1024px. No measured end-to-end speedup or VRAM capacity guarantee is claimed. SageAttention training is not supported.
 
 ## v0.4.0 fast character preset
 
@@ -72,3 +74,22 @@ It is now written to the trainer TOML. The real ConfigSanitizer reproduces the o
 failure and accepts the corrected export. BlueprintGenerator receives loss weights
 0, 0.35, 1 and 2 through the trainer namespace and preserves the regularization flags.
 This verifies config parsing/propagation, not an end-to-end training run.
+
+## v0.5.0 Anima 2.9B support
+
+- sd-scripts pin moved from cb70b968 (v0.12.3) to 88ff6b53 (v0.13.1),
+  whose anima loader counts DiT blocks from the checkpoint instead of
+  fixing 28. Installations still on the previous bundled pin are
+  migrated automatically on the next setup run; a user-changed commit
+  is kept.
+- Model check accepts 28-block and 40-block (2.9B) checkpoints and
+  bounds block swap per model (0-26 / 0-38). Static validation bounds
+  follow the largest supported model: block swap 0-38, gradient
+  checkpointing skip blocks 0-40.
+- Automated tests: 101 ran, 98 passed and 3 skipped on Linux/Xvfb;
+  the upstream schema integration tests (3) were additionally run
+  against the new pinned source and passed, as were the resume patch
+  and adapter overlay hook checks above.
+- Not verified: an end-to-end 2.9B training run on a GPU, its speed,
+  VRAM use and LoRA quality. Defaults and the Fast Character preset
+  remain the values proven on the 28-layer model.

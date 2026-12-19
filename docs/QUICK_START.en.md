@@ -15,7 +15,7 @@ AdamW8bit, base LR 0.00005, weight decay 0.01, cosine, no warmup, 1024px, batch 
 retain their saved values. See DEFAULTS_SOURCE.md for the exact reference revision.
 
 Only 28-block non-quantized Anima DiT LoRA is supported by the pinned backend.
-Anima 2.9B (40 layers) is NOT supported. Kohaku, LoKr, LoHa and FP8 base training are excluded. SageAttention is not supported for training. Qwen3 is frozen.
+Anima 2.9B (40 layers) is supported; its block count is detected from the checkpoint. Kohaku, LoKr, LoHa and FP8 base training are excluded. SageAttention is not supported for training. Qwen3 is frozen.
 LLM Adapter training is disabled too. This version trains DiT LoRA only.
 
 T5 tokenizer files are bundled with sd-scripts. T5 model weights are unnecessary.

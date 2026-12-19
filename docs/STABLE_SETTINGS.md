@@ -1,7 +1,7 @@
 # Anima 設定ガイド
 
 01 モデル
-- Anima DiT: 28ブロックの非量子化safetensors。Anima 2.9B（40層）は非対応。LLM Adapter内蔵版を推奨。
+- Anima DiT: 28ブロック / 40ブロック（Anima 2.9B）の非量子化safetensors。LLM Adapter内蔵版を推奨。
 - Qwen3-0.6B: 単体safetensors、または重み・config・tokenizerを含むHugging Faceフォルダ。
 - Qwen-Image VAE: Anima用の公式重みを指定。
 - T5 tokenizer: 通常は空欄。T5本体の重みは不要。

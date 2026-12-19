@@ -19,6 +19,12 @@ TORCH_PROFILES = {
     'cu124': ('2.6.0', '0.21.0'),
 }
 
+SD_SCRIPTS_COMMIT = '88ff6b5391e89822d0463df8769591273d0d28b1'
+# Installations still carrying this previous bundled pin are migrated to
+# SD_SCRIPTS_COMMIT automatically (it predates Anima 2.9B support in
+# sd-scripts). A commit the user set themselves is never overwritten.
+PREVIOUS_SD_SCRIPTS_COMMIT = 'cb70b96858477e716a2096292ab8aab433277f38'
+
 # Match the upstream triton-windows PyTorch compatibility table, not latest.
 TRITON_VERSIONS = {'2.6': '3.2', '2.8': '3.4', '2.13': '3.7'}
 XFORMERS_VERSIONS = {'cu128': '0.0.32.post2', 'cu124': '0.0.29.post3'}
@@ -187,8 +193,14 @@ def _install(folder, data_dir, base_python=None, profile='cu128', *, xformers=Fa
         print('[1/6] sd-scripts のソースを取得（Git のインストールは不要）', flush=True)
         commit_file = folder / 'upstream.json'
         if not commit_file.is_file():
-            atomic_json(commit_file, {'sha':'cb70b96858477e716a2096292ab8aab433277f38'})
+            atomic_json(commit_file, {'sha': SD_SCRIPTS_COMMIT})
         commit = json.loads(commit_file.read_text(encoding='utf-8'))['sha']
+        if commit == PREVIOUS_SD_SCRIPTS_COMMIT:
+            print('sd-scripts を Anima 2.9B 対応の版へ更新します', flush=True)
+            atomic_json(commit_file, {'sha': SD_SCRIPTS_COMMIT})
+            commit = SD_SCRIPTS_COMMIT
+            shutil.rmtree(folder / 'sd-scripts', ignore_errors=True)
+            (folder / 'sd-scripts.zip').unlink(missing_ok=True)
         if len(commit) != 40 or any(c not in '0123456789abcdef' for c in commit):
             raise ValueError('GitHub の commit 情報が不正です')
         record['sd_scripts_commit'] = commit

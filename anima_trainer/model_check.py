@@ -39,10 +39,8 @@ def model_errors(settings):
     try:
         weights = header(path)
         blocks = {int(m[1]) for key in weights if (m := re.match(r'blocks\.(\d+)\.', key))}
-        if blocks == set(range(40)):
-            errors.append(tr('Anima 2.9B（40層）のLoRA学習は非対応です。28層のAnimaを指定してください。'))
-        elif blocks != set(range(28)):
-            errors.append(tr('このsd-scripts版は28ブロックのAnimaに対応します。モデルを確認してください。'))
+        if blocks not in (set(range(28)), set(range(40))):
+            errors.append(tr('このsd-scripts版は28ブロック / 40ブロック（Anima 2.9B）のAnimaに対応します。モデルを確認してください。'))
         if not any('self_attn' in key for key in weights) or not any('cross_attn' in key for key in weights):
             errors.append(tr('Anima DiTのAttention重みを確認できません。'))
         if any(str(v.get('dtype', '')).startswith(('F8','I','U')) for k,v in weights.items() if k.endswith('.weight') and isinstance(v, dict)):

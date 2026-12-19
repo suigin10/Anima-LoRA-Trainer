@@ -60,9 +60,9 @@ class ValidationRegressionTests(unittest.TestCase):
         self.assertEqual(validate(self.project), [])
 
     def test_blocks_to_swap_has_a_static_upper_bound(self):
-        self.project['settings']['memory']['blocks_to_swap'] = 27
+        self.project['settings']['memory']['blocks_to_swap'] = 39
         self.assertTrue(validate(self.project))
-        self.project['settings']['memory']['blocks_to_swap'] = 26
+        self.project['settings']['memory']['blocks_to_swap'] = 38
         self.assertEqual(validate(self.project), [])
 
     def test_resume_limit_fallbacks_match_current_defaults(self):
@@ -77,9 +77,9 @@ class ValidationRegressionTests(unittest.TestCase):
 
     def test_skip_blocks_default_and_bounds(self):
         self.assertEqual(self.project['settings']['memory']['gradient_checkpointing_skip_blocks'], 0)
-        self.project['settings']['memory']['gradient_checkpointing_skip_blocks'] = 28
+        self.project['settings']['memory']['gradient_checkpointing_skip_blocks'] = 40
         self.assertEqual(validate(self.project), [])
-        self.project['settings']['memory']['gradient_checkpointing_skip_blocks'] = 29
+        self.project['settings']['memory']['gradient_checkpointing_skip_blocks'] = 41
         self.assertTrue(any('skip' in e for e in validate(self.project)))
 
     def test_skip_blocks_reach_training_config(self):

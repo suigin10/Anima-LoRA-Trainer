@@ -20,6 +20,6 @@ Neuron / Rank / Module dropout、LoRA weight norm上限も使用できます。�
 
 [賢木イオ「Anima用LoRA学習を大検証 キャラLoRAの層別学習から正則化まで」](https://note.com/studiomasakaki/n/nf39775327336)の公開部分を参照し、層別LRの操作と比較用設定を追加しました。記事の全設定をデフォルトへ上書きせず、選択した設定だけを適用します。後半の正則化検証は公開範囲外のため、その結果は推測していません。
 
-実装は採用した[sd-scriptsのAnima LoRAモジュール](https://github.com/kohya-ss/sd-scripts/blob/cb70b96858477e716a2096292ab8aab433277f38/networks/lora_anima.py)と[データセット設定](https://github.com/kohya-ss/sd-scripts/blob/cb70b96858477e716a2096292ab8aab433277f38/library/config_util.py)を確認しています。フルファインチューニング用のself_attn_lr引数ではなく、LoRA用のnetwork_reg_lrs / network_reg_dimsへ変換します。
+実装は採用した[sd-scriptsのAnima LoRAモジュール](https://github.com/kohya-ss/sd-scripts/blob/88ff6b5391e89822d0463df8769591273d0d28b1/networks/lora_anima.py)と[データセット設定](https://github.com/kohya-ss/sd-scripts/blob/88ff6b5391e89822d0463df8769591273d0d28b1/library/config_util.py)を確認しています。フルファインチューニング用のself_attn_lr引数ではなく、LoRA用のnetwork_reg_lrs / network_reg_dimsへ変換します。
 
-Anima 2.9B（40層）とSageAttention学習は非対応です。
+Anima 2.9B（40層）はsd-scripts側がブロック数をチェックポイントから検出するため対応します。SageAttention学習は非対応です。

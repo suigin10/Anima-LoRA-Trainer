@@ -28,7 +28,7 @@ IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.bmp', '.tif', '.tiff'}
 FIELDS = {'model': {'pretrained_model_name_or_path': ('Anima DiT',
                                              '',
                                              'file',
-                                             '28層のAnima用。Anima 2.9B（40層）は非対応。非量子化safetensorsを指定'),
+                                             '28層 / 40層（Anima 2.9B）のAnima用。非量子化safetensorsを指定'),
            'qwen3': ('Qwen3-0.6B', '', 'model', '単体safetensorsまたは完全なHugging Faceモデルフォルダの、どちらか一方を指定'),
            'vae': ('Qwen-Image VAE', '', 'file', 'Anima用のQwen-Image VAEを指定'),
            'qwen3_max_token_length': ('Qwen3 最大トークン数', 512, None, 'キャプションを変更したときはキャッシュを再作成します'),
@@ -450,8 +450,8 @@ def validate(project, env=None, files=False):
     for group, key in (('dataset', 'caption_dropout_rate'), ('flow', 'rank_dropout'), ('flow', 'module_dropout')):
         require(0 <= s[group][key] <= 1, tr('{p0}: 0〜1 にしてください', p0=key))
     if is_sd_scripts:
-        require(0 <= m['blocks_to_swap'] <= 26, tr('Block swap は 0〜26 にしてください'))
-        require(0 <= m['gradient_checkpointing_skip_blocks'] <= 28, tr('Gradient checkpointing skip は 0〜28 にしてください'))
+        require(0 <= m['blocks_to_swap'] <= 38, tr('Block swap は 0〜38 にしてください'))
+        require(0 <= m['gradient_checkpointing_skip_blocks'] <= 40, tr('Gradient checkpointing skip は 0〜40 にしてください'))
         modes = sum([m['blocks_to_swap'] > 0, m['cpu_offload_checkpointing'], m['unsloth_offload_checkpointing']])
         require(modes <= 1, tr('Block swap / CPU offload / Unsloth はいずれか 1 つだけ選んでください'))
     require(not (m['cache_latents_to_disk'] and not m['cache_latents']), tr('ディスク Latent キャッシュには Latent キャッシュを ON にしてください'))

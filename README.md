@@ -4,10 +4,10 @@ Windows向けのAnima専用LoRA学習GUI。MOSS-LoRA-Trainerの画面構成・�
 
 ## ダウンロード
 
-- [v0.4.0 通常版ZIP](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.4.0/Anima-LoRA-Trainer-v0.4.0.zip)
-- [SHA256](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.4.0/Anima-LoRA-Trainer-v0.4.0.zip.sha256)
+- [v0.5.0 通常版ZIP](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.5.0/Anima-LoRA-Trainer-v0.5.0.zip)
+- [SHA256](https://github.com/suigin10/Anima-LoRA-Trainer/releases/download/v0.5.0/Anima-LoRA-Trainer-v0.5.0.zip.sha256)
 
-通常版ZIPにはv0.4.0の変更を反映済みです。修正パッチの適用は不要です。
+通常版ZIPにはv0.5.0の変更を反映済みです。修正パッチの適用は不要です。
 
 ## 起動
 
@@ -19,6 +19,12 @@ Windows向けのAnima専用LoRA学習GUI。MOSS-LoRA-Trainerの画面構成・�
 6. 「学習前チェック」→「学習を開始」。出力は「最新の学習フォルダ」から開けます。
 
 コマンドからの起動: `python launch.py`。GPU学習にはCUDA / bf16対応のNVIDIA GPUが必要です。GUI起動時に学習パッケージはインストールしません。
+
+## v0.5.0の変更
+
+- **Anima 2.9B（40層）のLoRA学習に対応。** sd-scriptsの固定commitを、ブロック数をチェックポイントから自動検出する版（v0.13.1相当）へ更新しました。モデル選択時のチェックは28層／40層の両方を受け付け、Block swapの上限もモデルごとに判定します（40層では最大38）。層別LRはブロック番号に依存しないため、そのまま40層でも使えます。
+- 既存の導入環境は、旧固定commitのままなら次回の「かんたん導入」で自動的に新しいsd-scriptsへ更新されます（学習環境の再ダウンロードが入ります）。commitをご自身で変更している場合はそのまま維持されます。
+- 2.9Bは28層より大きいため、同じ設定でもVRAM使用量と学習時間は増えます。新規初期値と「キャラ高速 (12GB)」プリセットは28層での実績値のままです。2.9Bでの速度・VRAM・品質は実機未検証です。
 
 ## v0.4.0の変更
 
@@ -63,8 +69,8 @@ Windows向けのAnima専用LoRA学習GUI。MOSS-LoRA-Trainerの画面構成・�
 
 ## 対応範囲
 
-- 28ブロックのAnimaに対するDiT LoRA。Qwen3 / LLM Adapter / VAEは凍結します。
-- **Anima 2.9B（40層）のLoRA学習は非対応です。** モデル選択時に40層を検出した場合は学習前チェックで停止します。
+- 28ブロック / 40ブロック（Anima 2.9B）のAnimaに対するDiT LoRA。Qwen3 / LLM Adapter / VAEは凍結します。
+- **Anima 2.9B（40層）のLoRA学習に対応しました。** ブロック数はモデルから自動検出します。Qwen3 / VAE / LLM Adapterは28層版と共通です。
 - SageAttentionは学習用として非対応です。torch SDPA / xFormers / Flash Attentionを使用してください。
 - LoRA重み・optimizer state保存、state再開、総学習上限の延長、LoRA重みを初期値にした新規学習。
 - 日本語／英語、プロジェクト保存・コピー・インポート、設定プレビューとエクスポート。
@@ -93,7 +99,7 @@ Rank 16 / Alpha 16、AdamW8bit、基本LR 0.00005、weight decay 0.01、cosine�
 
 ## 学習エンジン
 
-sd-scriptsは検証対象のcommit `cb70b96858477e716a2096292ab8aab433277f38`に固定します。インストーラーはCUDA版PyTorch、requirements、TensorBoard等を専用venvに導入し、CUDA / bf16とAnimaスクリプトを検査してから環境を登録します。
+sd-scriptsは検証対象のcommit `88ff6b5391e89822d0463df8769591273d0d28b1`に固定します。インストーラーはCUDA版PyTorch、requirements、TensorBoard等を専用venvに導入し、CUDA / bf16とAnimaスクリプトを検査してから環境を登録します。
 
 標準AttentionはPyTorch。Tritonは通常学習の必須条件ではありません。torch.compileは詳細設定で既定OFFです。使用時は対応するTriton（Windowsではtriton-windows）とビルド環境を専用venvへ別途用意してください。xFormers／Flash Attentionは任意導入です。
 
